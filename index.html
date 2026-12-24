@@ -412,7 +412,9 @@ body{background:var(--bg)}
         <button class="primary" type="button" style="margin-top:12px;padding:10px 8px;font-size:13px" onclick="startSubscriptionCheckout('brainspark_yearly')">Subscribe Yearly</button>
       </div>
     </div>
-    <p class="muted" id="checkoutNotice" role="status" aria-live="polite">Sandbox checkout setup is still being connected. Subscribe buttons will show the current setup status.</p>
+    <label for="subscriptionPhone" class="muted" style="display:block;margin-top:12px">Mobile number for Cashfree mandate</label>
+    <input class="input" id="subscriptionPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number" aria-label="Mobile number for subscription"/>
+    <p class="muted" id="checkoutNotice" role="status" aria-live="polite">Sandbox test only. No live payments are enabled.</p>
     <ul class="perks">
       <li>BrainSpark Ultra · GPT-OSS 120B for advanced tasks</li>
       <li>BrainSpark Reasoning · Qwen 3.8 27B for logic and analysis</li>
@@ -435,6 +437,7 @@ body{background:var(--bg)}
   </div>
 </div>
 
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 <script>
 const DAILY_POINTS = 1000;
 const COST_PER_MSG = 10;
@@ -654,6 +657,7 @@ function openPremium() {
 function closePremium() { $('mo').classList.remove('show'); }
 async function startSubscriptionCheckout(planId) {
   const notice = $('checkoutNotice');
+  const buttons = Array.from(document.querySelectorAll('#mo button[onclick^="startSubscriptionCheckout"]'));
   const allowedPlans = ['brainspark_monthly', 'brainspark_yearly'];
   if (!allowedPlans.includes(planId)) return;
   if (!currentUser) {
@@ -662,10 +666,73 @@ async function startSubscriptionCheckout(planId) {
     openAuth();
     return;
   }
-  notice.textContent = 'Cashfree checkout abhi activate nahi hua hai. Merchant activation aur secure server checkout connection complete hone ke baad yahin payment page khulega. Abhi koi payment nahi li jayegi.';
-  notice.classList.add('error');
+  const phone = $('subscriptionPhone').value.replace(/\D/g, '').slice(-10);
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    notice.textContent = 'Pehle valid 10-digit Indian mobile number enter karo.';
+    notice.classList.add('error');
+    $('subscriptionPhone').focus();
+    return;
+  }
+  if (typeof window.Cashfree !== 'function') {
+    notice.textContent = 'Cashfree checkout SDK load nahi hua. Page refresh karke dobara try karo.';
+    notice.classList.add('error');
+    return;
+  }
+  buttons.forEach(b => b.disabled = true);
+  notice.classList.remove('error');
+  notice.textContent = 'Secure Sandbox checkout taiyar ho raha hai…';
+  try {
+    const idToken = await currentUser.getIdToken();
+    const response = await fetch('/api/cashfree/create-subscription', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+      body: JSON.stringify({ planId, phone })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.subscription_session_id) {
+      throw new Error(data.error || 'Cashfree checkout start nahi ho paya.');
+    }
+    const cashfree = window.Cashfree({ mode: 'sandbox' });
+    notice.textContent = 'Cashfree Sandbox khul raha hai. Test details hi use karna.';
+    await cashfree.subscriptionsCheckout({
+      subsSessionId: data.subscription_session_id,
+      redirectTarget: '_self'
+    });
+  } catch (error) {
+    notice.textContent = error.message || 'Checkout start nahi ho paya.';
+    notice.classList.add('error');
+    buttons.forEach(b => b.disabled = false);
+  }
 }
 
+async function handleCashfreeReturn() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('cashfree_return') !== '1') return;
+  const subscriptionId = params.get('subscription_id');
+  const notice = $('checkoutNotice');
+  if (!subscriptionId || !currentUser) return;
+  try {
+    const idToken = await currentUser.getIdToken();
+    const response = await fetch('/api/cashfree/verify-subscription', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+      body: JSON.stringify({ subscription_id: subscriptionId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Subscription verify nahi ho paya.');
+    if (data.active) {
+      notice.textContent = 'Payment verified! BrainSpark Pro activate ho gaya.';
+      await syncProEntitlement();
+    } else {
+      notice.textContent = data.message || 'Authorization receive hua. Pro first successful payment verify hone par activate hoga.';
+    }
+    $('mo').classList.add('show');
+    history.replaceState({}, '', window.location.pathname);
+  } catch (error) {
+    notice.textContent = error.message || 'Subscription status check nahi ho paya.';
+    notice.classList.add('error');
+  }
+}
 
 function toggleCode() {
   const row = $('crow');
@@ -1158,6 +1225,7 @@ function loadFirebase() {
   currentUser = user;
   renderAccount();
   await syncProEntitlement();
+  if (user) await handleCashfreeReturn();
 
   if (user) {
     try {
