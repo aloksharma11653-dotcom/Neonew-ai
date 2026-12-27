@@ -1265,8 +1265,8 @@ async function send() {
   contents.push({ role: 'user', parts });
 
   try {
-    const imageIntent = /\\b(generate|create|make|draw|paint|illustrate|design)\\b.{0,120}\\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing|mountain|portrait|car|animal|logo|character|cover|thumbnail)\\b|\\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\\b.{0,120}\\b(generate|create|make|draw|paint|illustrate|design)\\b|\\b(realistic|photorealistic|cinematic|3d|anime|sketch|watercolor|oil painting|pixel art)\\b.{0,80}\\b(mountain|landscape|scenery|portrait|car|animal|logo|character|wallpaper|image|picture)\\b/i.test(userText);
-    const imageEditIntent = /\\b(edit|modify|change|replace|remove|erase|add| retouch|restore|enhance|recolor|crop|resize|background|style transfer)\\b/i.test(userText);
+    const imageIntent = /\b(generate|create|make|draw|paint|illustrate|design)\b.{0,120}\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing|mountain|portrait|car|animal|logo|character|cover|thumbnail)\b|\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b.{0,120}\b(generate|create|make|draw|paint|illustrate|design)\b|\b(realistic|photorealistic|cinematic|3d|anime|sketch|watercolor|oil painting|pixel art)\b.{0,80}\b(mountain|landscape|scenery|portrait|car|animal|logo|character|wallpaper|image|picture)\b/i.test(userText);
+    const imageEditIntent = /\b(edit|modify|change|replace|remove|erase|add|retouch|restore|enhance|improve|upscale|sharpen|denoise|recolor|crop|resize|background|style transfer|make it clear|make it hd|increase quality|fix this photo|clean up)\b/i.test(userText);
     const imageFile = files.find(a => a.mime && a.mime.startsWith('image/') && a.data);
     if ((imageIntent && files.length === 0) || (imageFile && imageEditIntent)) {
       const rawPrompt = userText || 'Enhance this image naturally.';
