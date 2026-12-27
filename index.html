@@ -1031,10 +1031,13 @@ function hideTyping() {
 }
 
 
+function hideApkDownloadButtons(){
+  document.querySelectorAll('[data-apk-download]').forEach(link=>{link.hidden=true;});
+}
 function apkDownloadStarted(link){
   try{sessionStorage.setItem('bs_apk_download_started','1');}catch(e){}
   link.textContent='Download started';
-  window.setTimeout(()=>{link.hidden=true;},1200);
+  window.setTimeout(hideApkDownloadButtons,1200);
 }
 function openDrawer(){ $('drawer').classList.add('show'); $('drawer-backdrop').classList.add('show'); renderDrawerChats(); }
 function closeDrawer(){ $('drawer').classList.remove('show'); $('drawer-backdrop').classList.remove('show'); }
@@ -1452,6 +1455,7 @@ if(activeChatId){
   if(restored){activeMessages=Array.isArray(restored.messages)?restored.messages.slice():[];renderConversation(activeMessages);}
 }
 renderDrawerChats();
+try{if(sessionStorage.getItem('bs_apk_download_started')==='1')hideApkDownloadButtons();}catch(e){}
 $('mic').hidden = !SpeechRec;
 loadFirebase().catch(() => {});
 
