@@ -43,7 +43,7 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 sharp
           npx cap init "BrainSpark AI" "com.brainspark.ai" --web-dir=www
           node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const svg=fs.readFileSync('assets/brainspark.svg'); await sharp(svg).resize(1024,1024).png().toFile('assets/icon-only.png'); await sharp({create:{width:2732,height:2732,channels:4,background:'#050505'}}).composite([{input:await sharp(svg).resize(900,900).png().toBuffer()}]).png().toFile('assets/splash.png');"
-          node --input-type=module -e "import fs from 'node:fs'; fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'com.brainspark.ai',appName:'BrainSpark AI',webDir:'www',server:{url:'https://neonew-ai.vercel.app',cleartext:false,allowNavigation:['neonew-ai.vercel.app']},android:{allowMixedContent:false}},null,2));"
+          node --input-type=module -e "import fs from 'node:fs'; fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'com.brainspark.ai',appName:'BrainSpark AI',webDir:'www',server:{url:'https://neonew-ai.vercel.app/?native=1',cleartext:false,allowNavigation:['neonew-ai.vercel.app']},android:{allowMixedContent:false}},null,2));"
           npx cap add android
           npx capacitor-assets generate --android
           npx cap sync android
