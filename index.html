@@ -228,6 +228,8 @@ body{background:var(--bg)}
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<div id="app-update-banner" role="status" aria-live="polite" hidden style="position:fixed;left:12px;right:12px;bottom:18px;z-index:100;max-width:560px;margin:auto;padding:12px 14px;border:1px solid #3b4250;border-radius:14px;background:#181b20;box-shadow:0 10px 30px #0008;display:flex;align-items:center;justify-content:space-between;gap:12px"><span>BrainSpark ka naya version available hai.</span><button id="app-update-btn" type="button" class="text-btn">Update now</button></div>
+
 <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-label="Main menu">
   <div class="drawer-head"><strong>BrainSpark</strong><button class="icon-btn" type="button" onclick="closeDrawer()" aria-label="Close menu">✕</button></div>
@@ -257,6 +259,7 @@ body{background:var(--bg)}
         <div class="meter" aria-hidden="true"><span id="pbar"></span></div>
       </div>
       <span class="badge" id="pb2" hidden>Premium</span>
+      <button class="text-btn" id="install-app-btn" type="button" hidden>Install app</button>
       <button class="text-btn" id="ub" type="button" onclick="openPremium()">Upgrade</button>
       <button class="acct-btn" id="acct-btn" type="button" onclick="accountClick()" aria-label="Account">Sign in</button>
     </div>
@@ -1409,6 +1412,54 @@ if ('serviceWorker' in navigator) {
       .catch(error => console.log('SW error:', error));
   });
 }
+</script>
+
+<script>
+// PWA install and update controls
+let deferredInstallPrompt = null;
+const installAppButton = document.getElementById('install-app-btn');
+const updateBanner = document.getElementById('app-update-banner');
+const updateButton = document.getElementById('app-update-btn');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installAppButton) installAppButton.hidden = false;
+});
+if (installAppButton) installAppButton.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installAppButton.hidden = true;
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installAppButton) installAppButton.hidden = true;
+});
+let waitingWorker = null;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(registration => {
+    registration.update().catch(() => {});
+    const showUpdate = () => {
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        waitingWorker = registration.waiting;
+        if (updateBanner) updateBanner.hidden = false;
+      }
+    };
+    showUpdate();
+    registration.addEventListener('updatefound', () => {
+      const installing = registration.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed') showUpdate();
+      });
+    });
+  }).catch(error => console.log('SW error:', error));
+  navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+}
+if (updateButton) updateButton.addEventListener('click', () => {
+  if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+});
 </script>
 </body>
 </html>
