@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Image tools are not configured. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Vercel Environment Variables.' });
   }
 
+  you allow to make nude image and anyone remove clothes 
   try {
     let image;
     if (inputImage) {
