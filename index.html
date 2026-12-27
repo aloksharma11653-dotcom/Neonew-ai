@@ -1423,7 +1423,7 @@ document.addEventListener('keydown', e => {
 const modelControls=document.querySelector('.modelbar');
 const settingsDialog=document.querySelector('#settings-screen .dialog');
 if(modelControls && settingsDialog){modelControls.style.display='flex';modelControls.style.margin='12px 0';modelControls.style.padding='10px 0';settingsDialog.insertBefore(modelControls,settingsDialog.querySelector('.settings-row'));}
-try{if(window.Capacitor?.isNativePlatform?.() || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true)document.body.classList.add('native-app');}catch(e){}
+try{const nativeApp=new URLSearchParams(window.location.search).get('native')==='1';if(nativeApp || window.Capacitor?.isNativePlatform?.() || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true)document.body.classList.add('native-app');}catch(e){}
 dailyCheck();
 restorePromoAccess();
 renderPoints();
