@@ -250,6 +250,7 @@ body.native-app .drawer .site-download{display:none!important}
 /* Installed Android app: APK download belongs on the website only */
 body.native-app .site-download,body.native-app .drawer .site-download{display:none!important}
 
+.generated-image{display:block;width:min(100%,720px);height:auto;border-radius:16px;border:1px solid var(--border);margin-top:10px}.image-download{display:inline-flex;margin-top:10px;padding:9px 14px;border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none;background:var(--surface)}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -950,6 +951,34 @@ function toggleMic() {
   }
 }
 
+function addGeneratedImage(dataUri) {
+  const chat = $('chat');
+  const row = document.createElement('div');
+  row.className = 'row ai';
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.textContent = 'N';
+  const content = document.createElement('div');
+  content.className = 'ai-content';
+  const label = document.createElement('div');
+  label.className = 'text';
+  label.textContent = 'Here is your generated image:';
+  const img = document.createElement('img');
+  img.className = 'generated-image';
+  img.alt = 'AI-generated image';
+  img.src = dataUri;
+  const download = document.createElement('a');
+  download.className = 'image-download';
+  download.href = dataUri;
+  download.download = 'BrainSpark-generated-image.jpg';
+  download.textContent = 'Download image';
+  content.append(label, img, download);
+  row.append(avatar, content);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
 function addMessage(role, text) {
   activeMessages.push({ role, text, at: Date.now() });
   persistActiveChat();
@@ -1236,6 +1265,32 @@ async function send() {
   contents.push({ role: 'user', parts });
 
   try {
+    const imageIntent = /\\b(generate|create|make|draw|paint)\\b.{0,35}\\b(image|picture|photo|art|illustration|wallpaper|poster)\\b|\\b(image|picture|photo|art|illustration|wallpaper|poster)\\b.{0,35}\\b(generate|create|make|draw)\\b/i.test(userText);
+    if (imageIntent && files.length === 0) {
+      const imageResponse = await fetch('/api/generate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: userText })
+      });
+      const imageData = await imageResponse.json().catch(() => ({}));
+      hideTyping();
+      if (!imageResponse.ok || !imageData.image) {
+        addMessage('ai', '⚠️ ' + (imageData.error || 'Image generation failed. Please try again.'));
+      } else {
+        addGeneratedImage(imageData.image);
+        if (!prem) {
+          pts = Math.max(0, pts - COST_PER_MSG);
+          renderPoints();
+          checkUsageAlerts();
+        }
+      }
+      persistActiveChat();
+      busy = false;
+      $('sb').disabled = false;
+      input.focus();
+      return;
+    }
+
     const res = await fetch(CHAT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(currentUser ? { 'Authorization': 'Bearer ' + await currentUser.getIdToken() } : {}) },
