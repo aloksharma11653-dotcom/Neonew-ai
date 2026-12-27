@@ -221,6 +221,30 @@ body{background:var(--bg)}
 .ai-actions button{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 11px;margin:0;border:1px solid #343a46;border-radius:10px;background:#181b20!important;color:#c7cbd4!important;font:500 12px/1.2 var(--font);white-space:nowrap;box-shadow:none;cursor:pointer}
 .ai-actions button:hover,.ai-actions button:focus-visible{background:#242033!important;border-color:#8b5cf6;color:#f3f4f6!important}
 .ai-actions button:active{transform:scale(.97)}
+
+/* BrainSpark clean black + graphite interface */
+:root{--bg:#050608;--surface:#111318;--surface-2:#1b1f26;--line:#292e37;--text:#f5f7fa;--text-2:#9aa3af;--accent:#3b82f6;--accent-2:#2563eb;--accent-ink:#fff}
+body{background:#050608}
+.topbar,.modelbar,.composer{background:#050608}
+.modelbar{display:none}
+.points{display:none!important}
+.site-download{display:inline-flex}
+#ub{background:#1677ff!important;border:1px solid #1677ff!important;color:#fff!important;font-weight:700;box-shadow:0 3px 14px #1677ff33}
+#ub:hover{background:#0866df!important}
+.field-row{background:#171a20!important;border:1px solid #343a45!important;border-radius:18px}
+.field-row textarea::placeholder{color:#8993a2}
+.suggest button{background:#111318!important;border:1px solid #292e37!important}
+.suggest button:hover{background:#1b1f26!important;border-color:#4b5563!important}
+.drawer{background:#0d0f13}
+.drawer-action{background:#151922;border-color:#303744}
+.drawer-item{padding:10px 12px}
+.drawer-section{margin-top:2px}
+.dialog{background:#101318;border-color:#303744}
+.settings-row{border-color:#2b3039}
+@media(max-width:520px){.topbar{grid-template-columns:38px minmax(0,1fr)}.top-right{grid-column:1/-1;justify-content:flex-end}.site-download{display:none}.brand{grid-column:2}}
+/* Installed Android app: APK download belongs on the website only */
+body.native-app .site-download,body.native-app .drawer .site-download{display:none!important}
+
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -234,14 +258,13 @@ body{background:var(--bg)}
 <aside class="drawer" id="drawer" aria-label="Main menu">
   <div class="drawer-head"><strong>BrainSpark</strong><button class="icon-btn" type="button" onclick="closeDrawer()" aria-label="Close menu">✕</button></div>
   <button class="drawer-action" type="button" onclick="newChat()">＋ New chat</button>
-  <a class="drawer-item" href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/download/build-3/BrainSpark.apk">⬇ Download Android APK</a>
   <button class="drawer-item" type="button" onclick="showChatHistory()">▤ Chats / History</button>
+  <button class="drawer-item" type="button" onclick="accountClick();closeDrawer()">＋ Sign up / Sign in</button>
   <button class="drawer-item" type="button" onclick="openMemorySettings()">◉ Smart Memory</button>
   <button class="drawer-item" type="button" onclick="openStorageSettings()">▣ Storage</button>
   <button class="drawer-item" type="button" onclick="openSettings()">⚙ Settings</button>
   <div class="drawer-section">Recent chats</div>
   <div class="drawer-list" id="drawer-chats"></div>
-  <div class="drawer-foot"><button class="drawer-item" type="button" onclick="accountClick();closeDrawer()">◎ Account / Sign in</button></div>
 </aside>
 <div class="app" role="main">
   <header class="topbar">
@@ -260,8 +283,8 @@ body{background:var(--bg)}
         <div class="meter" aria-hidden="true"><span id="pbar"></span></div>
       </div>
       <span class="badge" id="pb2" hidden>Premium</span>
-      <a class="text-btn" id="download-apk-btn" href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/download/build-3/BrainSpark.apk" style="text-decoration:none">Download APK</a>
-      <button class="text-btn" id="ub" type="button" onclick="openPremium()">Upgrade</button>
+      <a class="text-btn site-download" id="download-apk-btn" href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/download/build-3/BrainSpark.apk" style="text-decoration:none">Download APK</a>
+      <button class="text-btn" id="ub" type="button" onclick="openPremium()">Upgrade Go</button>
       <button class="acct-btn" id="acct-btn" type="button" onclick="accountClick()" aria-label="Account">Sign in</button>
     </div>
   </header>
@@ -363,6 +386,7 @@ body{background:var(--bg)}
     <button class="close" type="button" onclick="closeSettings()" aria-label="Close">×</button>
     <h2 id="settings-title">Settings</h2>
     <p>BrainSpark ko apne hisaab se set karo.</p>
+    <div class="settings-row"><div><label>Daily points</label><small id="settings-points-value">1000 / 1000</small><small id="settings-points-usage">0 used today</small></div><span class="muted">Usage</span></div>
     <div class="settings-row"><div><label for="setting-memory">Chat memory</label><small>Save useful context for future replies</small></div><label class="switch"><input id="setting-memory" type="checkbox" onchange="setMemory(this.checked);$('mem-toggle').checked=this.checked"><span class="slider"></span></label></div>
     <div class="settings-row"><div><label for="reply-language">Reply language</label><small>Choose how BrainSpark responds</small></div><select id="reply-language" onchange="savePreferences()" class="input" style="width:150px;margin:0;padding:8px"><option value="auto">Automatic — match my first message</option><option value="both">Hindi + English</option><option value="hi">Hindi only</option><option value="en">English only</option></select></div>
     <div class="settings-row"><div><label for="reply-detail">Answer length</label><small>Choose the level of detail</small></div><select id="reply-detail" onchange="savePreferences()" class="input" style="width:150px;margin:0;padding:8px"><option value="balanced">Balanced</option><option value="short">Short</option><option value="detailed">Detailed</option></select></div>
@@ -1037,7 +1061,7 @@ function addMessageToView(role,text){
   else{const a=document.createElement('div');a.className='avatar';a.textContent='N';a.setAttribute('aria-hidden','true');const content=document.createElement('div');content.className='ai-content';const b=document.createElement('div');b.className='text';b.textContent=text;content.append(b);row.append(a,content);}
   $('chat').append(row);
 }
-function newChat(){activeChatId='';activeMessages=[];localStorage.removeItem('nactivechat');renderConversation([]);closeDrawer();$('mi').focus();}
+function newChat(){activeChatId='';activeMessages=[];localStorage.removeItem('nactivechat');renderConversation([]);setHint(DEFAULT_HINT);closeDrawer();$('mi').focus();}
 function openSavedChat(id){
   const item=conversations.find(x=>x.id===id);if(!item)return;
   activeChatId=id;activeMessages=Array.isArray(item.messages)?item.messages.slice():[];
@@ -1057,7 +1081,7 @@ function renderHistoryList(){
  if(!host.children.length)host.textContent='No chats in this folder yet.';
 }
 function closeHistory(){$('history-screen').classList.remove('show');}
-function openSettings(){$('setting-memory').checked=memOn;$('setting-save').checked=saveChats;$('reply-language').value=replyLanguage;$('reply-detail').value=replyDetail;$('voice-language').value=voiceLanguage;$('settings-screen').classList.add('show');closeDrawer();}
+function openSettings(){$('settings-points-value').textContent=(prem?'Unlimited':pts+' / '+DAILY_POINTS);$('settings-points-usage').textContent=(prem?'Pro plan':(DAILY_POINTS-pts)+' used today');$('setting-memory').checked=memOn;$('setting-save').checked=saveChats;$('reply-language').value=replyLanguage;$('reply-detail').value=replyDetail;$('voice-language').value=voiceLanguage;$('settings-screen').classList.add('show');closeDrawer();}
 function savePreferences(){replyLanguage=$('reply-language').value;replyDetail=$('reply-detail').value;voiceLanguage=$('voice-language').value;localStorage.setItem('bs_voice_language',voiceLanguage);localStorage.setItem('bs_reply_language',replyLanguage);localStorage.setItem('bs_reply_detail',replyDetail);setHint('Preferences saved.');}
 function closeSettings(){$('settings-screen').classList.remove('show');}
 function openMemorySettings(){
@@ -1155,6 +1179,7 @@ async function send() {
   pending = [];
   renderChips();
   addMessage('user', userText + fileNote);
+  persistActiveChat();
 
   busy = true;
   $('sb').disabled = true;
@@ -1181,6 +1206,7 @@ async function send() {
       addMessage('ai', '⚠️ ' + (data.error || 'Something went wrong. Please try again later.'));
     } else {
       addMessage('ai', data.reply);
+      persistActiveChat();
       if (memOn) {
         chatHistory.push({ role: 'user', text: memoryText }, { role: 'model', text: data.reply });
         saveHistory();
@@ -1199,6 +1225,7 @@ async function send() {
     addMessage('ai', '⚠️ Network error: ' + err.message);
   }
 
+  persistActiveChat();
   busy = false;
   $('sb').disabled = false;
   input.focus();
@@ -1392,6 +1419,11 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// Put model controls inside Settings instead of the main chat screen.
+const modelControls=document.querySelector('.modelbar');
+const settingsDialog=document.querySelector('#settings-screen .dialog');
+if(modelControls && settingsDialog){modelControls.style.display='flex';modelControls.style.margin='12px 0';modelControls.style.padding='10px 0';settingsDialog.insertBefore(modelControls,settingsDialog.querySelector('.settings-row'));}
+try{if(window.Capacitor?.isNativePlatform?.() || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true)document.body.classList.add('native-app');}catch(e){}
 dailyCheck();
 restorePromoAccess();
 renderPoints();
