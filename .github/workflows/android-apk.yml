@@ -1,0 +1,66 @@
+name: Build BrainSpark Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Capacitor Android project
+        run: |
+          mkdir -p apk-build/www apk-build/assets
+          printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>Opening BrainSpark AI…</body></html>' > apk-build/www/index.html
+          cp icons/brainspark.svg apk-build/assets/brainspark.svg
+          cd apk-build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3 sharp
+          npx cap init "BrainSpark AI" "com.brainspark.ai" --web-dir=www
+          node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const svg=fs.readFileSync('assets/brainspark.svg'); await sharp(svg).resize(1024,1024).png().toFile('assets/icon-only.png'); await sharp({create:{width:2732,height:2732,channels:4,background:'#050505'}}).composite([{input:await sharp(svg).resize(900,900).png().toBuffer()}]).png().toFile('assets/splash.png');"
+          node --input-type=module -e "import fs from 'node:fs'; fs.writeFileSync('capacitor.config.json', JSON.stringify({appId:'com.brainspark.ai',appName:'BrainSpark AI',webDir:'www',server:{url:'https://neonew-ai.vercel.app',cleartext:false,allowNavigation:['neonew-ai.vercel.app']},android:{allowMixedContent:false}},null,2));"
+          npx capacitor-assets generate --android
+          npx cap add android
+          npx cap sync android
+
+      - name: Build installable debug APK
+        run: |
+          cd apk-build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../../release-output
+          cp app/build/outputs/apk/debug/app-debug.apk ../../release-output/BrainSpark.apk
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: BrainSpark AI Android build ${{ github.run_number }}
+          body: |
+            Installable BrainSpark AI Android APK.
+            This app loads the official BrainSpark website and requires an internet connection.
+          files: release-output/BrainSpark.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
