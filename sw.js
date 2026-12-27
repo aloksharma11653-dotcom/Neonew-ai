@@ -1,4 +1,4 @@
-const CACHE_NAME = "brainspark-shell-v3";
+const CACHE_NAME = "brainspark-shell-v4";
 const APP_SHELL = ["/", "/manifest.json", "/icons/brainspark.svg"];
 
 self.addEventListener("install", event => {
