@@ -241,7 +241,12 @@ body{background:#050608}
 .drawer-section{margin-top:2px}
 .dialog{background:#101318;border-color:#303744}
 .settings-row{border-color:#2b3039}
-@media(max-width:520px){.topbar{grid-template-columns:38px minmax(0,1fr)}.top-right{grid-column:1/-1;justify-content:flex-end}.site-download{display:none}.brand{grid-column:2}}
+@media(max-width:520px){.topbar{grid-template-columns:38px minmax(0,1fr)}.top-right{grid-column:1/-1;justify-content:flex-end}.site-download{display:inline-flex}.brand{grid-column:2}}
+body.native-app .site-download{display:none!important}
+.drawer .site-download{display:flex!important}
+body.native-app .drawer .site-download{display:none!important}
+.drawer-item.site-download{color:var(--text);font-weight:500}
+#acct-btn[hidden]{display:none!important}
 /* Installed Android app: APK download belongs on the website only */
 body.native-app .site-download,body.native-app .drawer .site-download{display:none!important}
 
@@ -252,14 +257,18 @@ body.native-app .site-download,body.native-app .drawer .site-download{display:no
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<div id="app-update-banner" role="status" aria-live="polite" hidden style="position:fixed;left:12px;right:12px;bottom:18px;z-index:100;max-width:560px;margin:auto;padding:12px 14px;border:1px solid #3b4250;border-radius:14px;background:#181b20;box-shadow:0 10px 30px #0008;display:flex;align-items:center;justify-content:space-between;gap:12px"><span>BrainSpark ka naya version available hai.</span><button id="app-update-btn" type="button" class="text-btn">Update now</button></div>
+<div id="pwa-update-banner" role="status" aria-live="polite" hidden style="position:fixed;left:12px;right:12px;bottom:18px;z-index:100;max-width:560px;margin:auto;padding:12px 14px;border:1px solid #3b4250;border-radius:14px;background:#181b20;box-shadow:0 10px 30px #0008;display:flex;align-items:center;justify-content:space-between;gap:12px"><span>BrainSpark website update available hai.</span><button id="pwa-update-btn" type="button" class="text-btn">Refresh</button></div>
+<div id="app-update-banner" role="status" aria-live="polite" hidden style="position:fixed;left:12px;right:12px;bottom:18px;z-index:101;max-width:560px;margin:auto;padding:12px 14px;border:1px solid #3b4250;border-radius:14px;background:#181b20;box-shadow:0 10px 30px #0008;display:flex;align-items:center;justify-content:space-between;gap:12px"><span id="app-update-message">BrainSpark ka naya app version available hai.</span><a id="app-update-btn" class="text-btn" href="#" style="text-decoration:none">Download update</a></div>
 
 <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
 <aside class="drawer" id="drawer" aria-label="Main menu">
   <div class="drawer-head"><strong>BrainSpark</strong><button class="icon-btn" type="button" onclick="closeDrawer()" aria-label="Close menu">✕</button></div>
   <button class="drawer-action" type="button" onclick="newChat()">＋ New chat</button>
+  <button class="drawer-item" type="button" onclick="openPremium();closeDrawer()">✦ Upgrade to Pro</button>
   <button class="drawer-item" type="button" onclick="showChatHistory()">▤ Chats / History</button>
-  <button class="drawer-item" type="button" onclick="accountClick();closeDrawer()">＋ Sign up / Sign in</button>
+  <button class="drawer-item" type="button" onclick="accountClick();closeDrawer()" id="drawer-account-action">＋ Sign up / Sign in</button>
+  <a class="drawer-item site-download" data-apk-download href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/download/build-3/BrainSpark.apk" onclick="apkDownloadStarted(this)" style="text-decoration:none">↓ Download APK</a>
+  <div class="drawer-section">App version 1.0.0</div>
   <button class="drawer-item" type="button" onclick="openMemorySettings()">◉ Smart Memory</button>
   <button class="drawer-item" type="button" onclick="openStorageSettings()">▣ Storage</button>
   <button class="drawer-item" type="button" onclick="openSettings()">⚙ Settings</button>
@@ -283,9 +292,8 @@ body.native-app .site-download,body.native-app .drawer .site-download{display:no
         <div class="meter" aria-hidden="true"><span id="pbar"></span></div>
       </div>
       <span class="badge" id="pb2" hidden>Premium</span>
-      <a class="text-btn site-download" id="download-apk-btn" href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/download/build-3/BrainSpark.apk" style="text-decoration:none">Download APK</a>
-      <button class="text-btn" id="ub" type="button" onclick="openPremium()">Upgrade Go</button>
-      <button class="acct-btn" id="acct-btn" type="button" onclick="accountClick()" aria-label="Account">Sign in</button>
+      <a class="text-btn site-download" id="download-apk-btn" data-apk-download href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/download/build-3/BrainSpark.apk" onclick="apkDownloadStarted(this)" style="text-decoration:none">Download APK</a>
+      <button class="acct-btn" id="acct-btn" type="button" onclick="accountClick()" aria-label="Account" hidden>Sign in</button>
     </div>
   </header>
 
@@ -1023,6 +1031,11 @@ function hideTyping() {
 }
 
 
+function apkDownloadStarted(link){
+  try{sessionStorage.setItem('bs_apk_download_started','1');}catch(e){}
+  link.textContent='Download started';
+  window.setTimeout(()=>{link.hidden=true;},1200);
+}
 function openDrawer(){ $('drawer').classList.add('show'); $('drawer-backdrop').classList.add('show'); renderDrawerChats(); }
 function closeDrawer(){ $('drawer').classList.remove('show'); $('drawer-backdrop').classList.remove('show'); }
 function persistActiveChat(){
@@ -1382,14 +1395,17 @@ function closeAcct() { $('acct').classList.remove('show'); }
 
 function renderAccount() {
   const btn = $('acct-btn');
+  const drawerAction = $('drawer-account-action');
   if (currentUser) {
+    if (drawerAction) drawerAction.textContent = '◉ My account / Sign out';
     const label = currentUser.displayName || currentUser.email || 'User';
-    btn.textContent = label.charAt(0).toUpperCase();
+    if (btn) btn.textContent = label.charAt(0).toUpperCase();
     $('acct-name').textContent = currentUser.displayName || 'Account';
     $('acct-email').textContent = currentUser.email || 'Social login';
     $('signout').hidden = false;
   } else {
-    btn.textContent = 'Sign in';
+    if (drawerAction) drawerAction.textContent = '＋ Sign up / Sign in';
+    if (btn) btn.textContent = 'Sign in';
     $('acct-name').textContent = 'Guest';
     $('acct-email').textContent = 'Not signed in';
     $('signout').hidden = true;
@@ -1451,8 +1467,8 @@ if ('serviceWorker' in navigator) {
 // PWA install and update controls
 let deferredInstallPrompt = null;
 const installAppButton = document.getElementById('install-app-btn');
-const updateBanner = document.getElementById('app-update-banner');
-const updateButton = document.getElementById('app-update-btn');
+const updateBanner = document.getElementById('pwa-update-banner');
+const updateButton = document.getElementById('pwa-update-btn');
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -1501,6 +1517,47 @@ if ('serviceWorker' in navigator) {
 if (updateButton) updateButton.addEventListener('click', () => {
   if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
 });
+
+// Native Android APK update check. The Android wrapper must expose its installed
+// version as ?appVersion=1.0.0, window.BRAINSPARK_APP_VERSION, or Android.getAppVersion().
+(async function checkNativeApkUpdate(){
+  if (!document.body.classList.contains('native-app')) return;
+  let installedVersion = window.BRAINSPARK_APP_VERSION || new URLSearchParams(location.search).get('appVersion') || '';
+  try {
+    if (!installedVersion && window.Android && typeof window.Android.getAppVersion === 'function') {
+      installedVersion = String(window.Android.getAppVersion() || '');
+    }
+  } catch (e) {}
+  try {
+    if (!installedVersion && window.Capacitor?.Plugins?.App?.getInfo) {
+      const info = await window.Capacitor.Plugins.App.getInfo();
+      installedVersion = info.version || '';
+    }
+  } catch (e) {}
+  if (!installedVersion) return;
+  try {
+    const response = await fetch('/app-update.json', { cache: 'no-store' });
+    if (!response.ok) return;
+    const release = await response.json();
+    const versionParts = value => String(value || '').split('.').map(part => parseInt(part, 10) || 0);
+    const current = versionParts(installedVersion);
+    const latest = versionParts(release.latestVersion);
+    let newer = false;
+    for (let i = 0; i < Math.max(current.length, latest.length); i++) {
+      if ((latest[i] || 0) > (current[i] || 0)) { newer = true; break; }
+      if ((latest[i] || 0) < (current[i] || 0)) break;
+    }
+    if (!newer || !release.apkUrl) return;
+    const banner = document.getElementById('app-update-banner');
+    const link = document.getElementById('app-update-btn');
+    document.getElementById('app-update-message').textContent = 'BrainSpark ' + release.latestVersion + ' update available.';
+    link.href = release.apkUrl;
+    link.addEventListener('click', () => { link.textContent = 'Opening download…'; });
+    banner.hidden = false;
+  } catch (error) {
+    console.warn('APK update check failed:', error);
+  }
+})();
 </script>
 </body>
 </html>
