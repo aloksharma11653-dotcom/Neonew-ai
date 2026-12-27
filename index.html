@@ -234,6 +234,7 @@ body{background:var(--bg)}
 <aside class="drawer" id="drawer" aria-label="Main menu">
   <div class="drawer-head"><strong>BrainSpark</strong><button class="icon-btn" type="button" onclick="closeDrawer()" aria-label="Close menu">✕</button></div>
   <button class="drawer-action" type="button" onclick="newChat()">＋ New chat</button>
+  <a class="drawer-item" href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/latest/download/BrainSpark.apk">⬇ Download Android APK</a>
   <button class="drawer-item" type="button" onclick="showChatHistory()">▤ Chats / History</button>
   <button class="drawer-item" type="button" onclick="openMemorySettings()">◉ Smart Memory</button>
   <button class="drawer-item" type="button" onclick="openStorageSettings()">▣ Storage</button>
@@ -246,7 +247,7 @@ body{background:var(--bg)}
   <header class="topbar">
     <button class="icon-btn" type="button" onclick="openDrawer()" aria-label="Open menu">☰</button>
     <div class="brand">
-      <span class="mark" aria-hidden="true">✦✧</span>
+      <img class="mark" src="/icons/brainspark.svg" alt="BrainSpark AI logo" aria-hidden="true" style="object-fit:cover;background:#050505">
       <div>
         <h1>BrainSpark</h1>
         <p class="status"><span class="live" aria-hidden="true"></span>Online</p>
@@ -259,7 +260,7 @@ body{background:var(--bg)}
         <div class="meter" aria-hidden="true"><span id="pbar"></span></div>
       </div>
       <span class="badge" id="pb2" hidden>Premium</span>
-      <button class="text-btn" id="install-app-btn" type="button">Install app</button>
+      <a class="text-btn" id="download-apk-btn" href="https://github.com/aloksharma11653-dotcom/Neonew-ai/releases/latest/download/BrainSpark.apk" style="text-decoration:none">Download APK</a>
       <button class="text-btn" id="ub" type="button" onclick="openPremium()">Upgrade</button>
       <button class="acct-btn" id="acct-btn" type="button" onclick="accountClick()" aria-label="Account">Sign in</button>
     </div>
