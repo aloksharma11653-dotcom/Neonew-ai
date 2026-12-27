@@ -259,7 +259,7 @@ body{background:var(--bg)}
         <div class="meter" aria-hidden="true"><span id="pbar"></span></div>
       </div>
       <span class="badge" id="pb2" hidden>Premium</span>
-      <button class="text-btn" id="install-app-btn" type="button" hidden>Install app</button>
+      <button class="text-btn" id="install-app-btn" type="button">Install app</button>
       <button class="text-btn" id="ub" type="button" onclick="openPremium()">Upgrade</button>
       <button class="acct-btn" id="acct-btn" type="button" onclick="accountClick()" aria-label="Account">Sign in</button>
     </div>
@@ -1426,11 +1426,19 @@ window.addEventListener('beforeinstallprompt', event => {
   if (installAppButton) installAppButton.hidden = false;
 });
 if (installAppButton) installAppButton.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  installAppButton.hidden = true;
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installAppButton.hidden = true;
+    return;
+  }
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    alert('BrainSpark is already installed on this device.');
+    return;
+  }
+  alert('To install BrainSpark: open this website in Chrome, tap the three-dot menu (⋮), then choose "Install app" or "Add to Home screen". If that option is missing, update Chrome and try again.');
 });
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
