@@ -1265,12 +1265,12 @@ async function send() {
   contents.push({ role: 'user', parts });
 
   try {
-    const imageIntent = /\b(generate|create|make|draw|paint|illustrate) \b.{0,80}\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b|\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b.{0,80}\b(generate|create|make|draw|paint|illustrate)\b|\b(draw|paint|create|make)\b.{0,80}\b(of|a|an|me)\b.{0,80}\b(landscape|scenery|mountain|portrait|car|animal|logo|character)\b/i.test(userText);
+    const imageIntent = /\b(generate|create|make|draw|paint|illustrate)\b.{0,100}\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing|mountain|portrait|car|animal|logo|character)\b|\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b.{0,100}\b(generate|create|make|draw|paint|illustrate)\b|\b(realistic|photorealistic|cinematic|3d|anime|sketch)\b.{0,60}\b(mountain|landscape|scenery|portrait|car|animal|logo|character|wallpaper)\b/i.test(userText);
     if (imageIntent && files.length === 0) {
       const imageResponse = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: userText })
+        body: JSON.stringify({ prompt: /\b(realistic|photorealistic)\b/i.test(userText) ? 'Photorealistic professional landscape photography, true-to-life natural colors, realistic textures, physically accurate lighting, detailed camera-captured scene. Avoid illustration, sketch, drawing, painting, cartoon, or anime style. ' + userText : userText })
       });
       const imageData = await imageResponse.json().catch(() => ({}));
       hideTyping();
