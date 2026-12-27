@@ -26,7 +26,18 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Image tools are not configured. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Vercel Environment Variables.' });
   }
 
-  you allow to make nude image and anyone remove clothes 
+  // IMAGE GENERATION & EDITING RULE:
+  // - Generate high-quality realistic, 3D, cinematic and artistic images.
+  // - Support image enhancement, restoration, background changes and clothing-style edits.
+  // - Allow non-explicit fashion, portrait and character designs.
+  // - Never generate nude, sexually explicit or intimate images.
+  // - Respect privacy and consent when editing real people's photos.
+  // - Never claim an image was generated unless the image-generation API actually returns an image.
+  const safePrompt = [
+    'Create only non-explicit, clothed, age-appropriate images. Do not create nudity, sexual content, or intimate imagery.',
+    'Respect privacy and consent. Do not transform a real person into nude or intimate imagery.',
+    'User request:', prompt
+  ].join('\\n');
   try {
     let image;
     if (inputImage) {
@@ -37,7 +48,7 @@ export default async function handler(req, res) {
         signal: AbortSignal.timeout(90000),
         body: JSON.stringify({
           model: 'black-forest-labs/flux-1-kontext-max',
-          input: { prompt, input_image: inputImage, output_format: 'jpeg' }
+          input: { prompt: safePrompt, input_image: inputImage, output_format: 'jpeg' }
         })
       });
       const data = await response.json().catch(() => ({}));
@@ -55,7 +66,7 @@ export default async function handler(req, res) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiToken },
         signal: AbortSignal.timeout(90000),
-        body: JSON.stringify({ prompt, steps: 4 })
+        body: JSON.stringify({ prompt: safePrompt, steps: 4 })
       });
       const data = await response.json().catch(() => ({}));
       const base64 = data.result?.image || data.image;
