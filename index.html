@@ -1265,17 +1265,26 @@ async function send() {
   contents.push({ role: 'user', parts });
 
   try {
-    const imageIntent = /\b(generate|create|make|draw|paint|illustrate)\b.{0,100}\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing|mountain|portrait|car|animal|logo|character)\b|\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b.{0,100}\b(generate|create|make|draw|paint|illustrate)\b|\b(realistic|photorealistic|cinematic|3d|anime|sketch)\b.{0,60}\b(mountain|landscape|scenery|portrait|car|animal|logo|character|wallpaper)\b/i.test(userText);
-    if (imageIntent && files.length === 0) {
+    const imageIntent = /\\b(generate|create|make|draw|paint|illustrate|design)\\b.{0,120}\\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing|mountain|portrait|car|animal|logo|character|cover|thumbnail)\\b|\\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\\b.{0,120}\\b(generate|create|make|draw|paint|illustrate|design)\\b|\\b(realistic|photorealistic|cinematic|3d|anime|sketch|watercolor|oil painting|pixel art)\\b.{0,80}\\b(mountain|landscape|scenery|portrait|car|animal|logo|character|wallpaper|image|picture)\\b/i.test(userText);
+    const imageEditIntent = /\\b(edit|modify|change|replace|remove|erase|add| retouch|restore|enhance|recolor|crop|resize|background|style transfer)\\b/i.test(userText);
+    const imageFile = files.find(a => a.mime && a.mime.startsWith('image/') && a.data);
+    if ((imageIntent && files.length === 0) || (imageFile && imageEditIntent)) {
+      const rawPrompt = userText || 'Enhance this image naturally.';
+      const prompt = /\\b(realistic|photorealistic)\\b/i.test(rawPrompt)
+        ? 'Photorealistic professional photography, true-to-life colors, realistic textures and physically accurate lighting. Avoid illustration, sketch, drawing, painting, cartoon or anime unless explicitly requested. ' + rawPrompt
+        : rawPrompt;
       const imageResponse = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: /\b(realistic|photorealistic)\b/i.test(userText) ? 'Photorealistic professional landscape photography, true-to-life natural colors, realistic textures, physically accurate lighting, detailed camera-captured scene. Avoid illustration, sketch, drawing, painting, cartoon, or anime style. ' + userText : userText })
+        body: JSON.stringify({
+          prompt,
+          ...(imageFile ? { inputImage: imageFile.data, mimeType: imageFile.mime } : {})
+        })
       });
       const imageData = await imageResponse.json().catch(() => ({}));
       hideTyping();
       if (!imageResponse.ok || !imageData.image) {
-        addMessage('ai', '⚠️ ' + (imageData.error || 'Image generation failed. Please try again.'));
+        addMessage('ai', '⚠️ ' + (imageData.error || 'Image request failed. Please try again.'));
       } else {
         addGeneratedImage(imageData.image);
         if (!prem) {
