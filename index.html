@@ -572,25 +572,29 @@ function dailyCheck() {
 function renderPoints() {
   const pc = $('pc');
   const usageLabel = $('usage-label');
+  const pointsDisplay = $('pd');
+  const progressBar = $('pbar');
+  const premiumBadge = $('pb2');
+  const legacyUpgradeButton = $('ub'); // Optional: Upgrade is now available in the side menu.
   if (prem) {
-    $('pd').textContent = 'Unlimited';
-    $('pbar').style.width = '100%';
-    pc.classList.remove('low');
+    if (pointsDisplay) pointsDisplay.textContent = 'Unlimited';
+    if (progressBar) progressBar.style.width = '100%';
+    if (pc) pc.classList.remove('low');
     if (usageLabel) usageLabel.hidden = true;
-    $('pb2').hidden = false;
-    $('ub').hidden = true;
+    if (premiumBadge) premiumBadge.hidden = false;
+    if (legacyUpgradeButton) legacyUpgradeButton.hidden = true;
   } else {
     const used = Math.max(0, Math.min(DAILY_POINTS, DAILY_POINTS - pts));
     const percent = Math.round((used / DAILY_POINTS) * 100);
-    $('pd').textContent = pts;
-    $('pbar').style.width = Math.max(0, Math.min(100, (pts / DAILY_POINTS) * 100)) + '%';
-    pc.classList.toggle('low', pts <= 100);
+    if (pointsDisplay) pointsDisplay.textContent = pts;
+    if (progressBar) progressBar.style.width = Math.max(0, Math.min(100, (pts / DAILY_POINTS) * 100)) + '%';
+    if (pc) pc.classList.toggle('low', pts <= 100);
     if (usageLabel) {
       usageLabel.hidden = false;
       usageLabel.textContent = used + ' used · ' + percent + '% used today';
     }
-    $('pb2').hidden = true;
-    $('ub').hidden = false;
+    if (premiumBadge) premiumBadge.hidden = true;
+    if (legacyUpgradeButton) legacyUpgradeButton.hidden = false;
   }
   localStorage.setItem('np', String(pts));
 }
