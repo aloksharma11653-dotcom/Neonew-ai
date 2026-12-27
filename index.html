@@ -1265,7 +1265,7 @@ async function send() {
   contents.push({ role: 'user', parts });
 
   try {
-    const imageIntent = /\\b(generate|create|make|draw|paint)\\b.{0,35}\\b(image|picture|photo|art|illustration|wallpaper|poster)\\b|\\b(image|picture|photo|art|illustration|wallpaper|poster)\\b.{0,35}\\b(generate|create|make|draw)\\b/i.test(userText);
+    const imageIntent = /\b(generate|create|make|draw|paint|illustrate) \b.{0,80}\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b|\b(image|picture|photo|art|illustration|wallpaper|poster|landscape|scenery|drawing)\b.{0,80}\b(generate|create|make|draw|paint|illustrate)\b|\b(draw|paint|create|make)\b.{0,80}\b(of|a|an|me)\b.{0,80}\b(landscape|scenery|mountain|portrait|car|animal|logo|character)\b/i.test(userText);
     if (imageIntent && files.length === 0) {
       const imageResponse = await fetch('/api/generate-image', {
         method: 'POST',
